@@ -65,6 +65,14 @@ Codex 安装器使用绝对路径 `CODEX_HOME` 指定的目录；未设置时使
 
 网页版没有安装器，更新 `web/skills/time-anchor/SKILL.md` 即可。
 
+**时区由用户说了算。** 第一次安装时，AI 应主动问用户以哪个时区为准（代理和个人习惯都会让系统时间不作数），再带上它安装：
+
+```bash
+python install_hook.py --timezone=Asia/Taipei
+```
+
+可填 `America/New_York` 这类名称（Windows 需先 `pip install tzdata`）、`+08:00` / `-05:00` 固定偏移（不随夏令时变）、或 `local`（用电脑时间，也是默认值）。改时区就带新值重跑一次。
+
 ## v2.0：从一只表到一层时间皮层
 
 Time Anchor v2.0 仍然很轻，但现在可以拆成三层：**余光、看表、理解。**

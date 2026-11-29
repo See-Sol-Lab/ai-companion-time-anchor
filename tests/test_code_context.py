@@ -103,6 +103,23 @@ def main() -> int:
         out = run(state, str(chat), "今天有点累", "chat")
         check("chat: explicit time word must produce a cue", "attention cue" in out)
 
+        # Direct questions cue in chat too, even without a Chinese time word.
+        state = Path(temp) / "state-chat-direct"
+        for prompt in ("what time is it", "what day is it", "礼拜几"):
+            check(f"chat: {prompt!r} must produce a cue", "attention cue" in run(state, str(chat), prompt, "direct"))
+
+        # The saved timezone wins; a damaged state file is replaced, not fatal.
+        root = Path(temp) / "zoned"
+        state = root / "conversations"
+        state.mkdir(parents=True)
+        (root / "config.json").write_text('{"timezone": "-05:00"}', encoding="utf-8-sig")
+        run(state, str(chat), "hi", "zoned")
+        snapshot = next(state.glob("*.json"))
+        check("zone: offset must follow config", snapshot.read_text(encoding="utf-8").count("-05:00") >= 2)
+        snapshot.write_text("{broken", encoding="utf-8")
+        run(state, str(chat), "hi", "zoned")
+        check("state: damaged file must be rewritten", "now_local" in snapshot.read_text(encoding="utf-8"))
+
         # DISABLE: silent and no snapshot.
         state = Path(temp) / "state-disabled"
         out = run(state, str(chat), "现在几点了", "disabled", {"TIME_ANCHOR_DISABLE": "1"})

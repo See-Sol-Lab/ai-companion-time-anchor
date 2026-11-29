@@ -7,8 +7,9 @@ import re
 import secrets
 import sys
 import tempfile
-from datetime import datetime
+from datetime import datetime, timedelta, timezone, tzinfo
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 
 STATE_DIR = Path.home() / "Documents" / "Codex" / ".time-anchor" / "conversations"
@@ -24,10 +25,37 @@ TIME_EXPRESSION = re.compile(
     r"凌晨|早上|上午|中午|下午|傍晚|晚上|夜里|半夜"
     r")"
 )
+# Direct questions about the clock or calendar.
+DIRECT_TIME_QUESTION = re.compile(
+    r"几点(?:了|钟|半)?|几号|周几|星期几|礼拜几|"
+    r"what time is it|what(?:'s| is) the (?:time|date)|what day is it",
+    re.IGNORECASE,
+)
+
+
+def configured_zone_name() -> str:
+    """The user's own choice, saved by install_hook.py; system time when unset."""
+    path = STATE_DIR.parent / "config.json"
+    if not path.exists():
+        return "local"
+    return json.loads(path.read_text(encoding="utf-8-sig"))["timezone"]
+
+
+def parse_zone(name: str) -> tzinfo | None:
+    """"local" -> None; "+08:00" -> fixed offset; anything else is an IANA name."""
+    if name == "local":
+        return None
+    match = re.fullmatch(r"([+-])([01]\d|2[0-3]):([0-5]\d)", name)
+    if match:
+        sign, hours, minutes = match.groups()
+        offset = timedelta(hours=int(hours), minutes=int(minutes))
+        return timezone(-offset if sign == "-" else offset)
+    return ZoneInfo(name)
 
 
 def local_now() -> datetime:
-    return datetime.now().astimezone()
+    zone = parse_zone(configured_zone_name())
+    return datetime.now(zone) if zone else datetime.now().astimezone()
 
 
 def utc_offset(value: datetime) -> str:
@@ -62,11 +90,11 @@ def state_path(session_id: str) -> Path:
 def load_previous(path: Path) -> datetime | None:
     if not path.exists():
         return None
-    state = json.loads(path.read_text(encoding="utf-8"))
-    current = state.get("now_local")
-    if not isinstance(current, str):
-        raise ValueError(f"Invalid time-anchor state: {path}")
-    return datetime.fromisoformat(current)
+    try:
+        state = json.loads(path.read_text(encoding="utf-8"))
+        return datetime.fromisoformat(state["now_local"])
+    except (ValueError, KeyError, TypeError):
+        return None  # damaged state: start over, this turn rewrites it
 
 
 def write_state(path: Path, payload: dict[str, object]) -> None:
@@ -129,12 +157,14 @@ def main() -> None:
     now = local_now()
     path = state_path(session_id)
     previous = load_previous(path)
+    if previous is not None:
+        previous = previous.astimezone(now.tzinfo)
     elapsed_seconds = None if previous is None else max(0.0, (now - previous).total_seconds())
     crossed_local_date = None if previous is None else previous.date() != now.date()
     payload: dict[str, object] = {
         "version": 2,
         "now_local": now.isoformat(timespec="seconds"),
-        "timezone": now.tzname() or str(now.tzinfo),
+        "timezone": getattr(now.tzinfo, "key", None) or now.tzname() or str(now.tzinfo),
         "utc_offset": utc_offset(now),
         "previous_local": None if previous is None else previous.isoformat(timespec="seconds"),
         "elapsed_seconds": None if elapsed_seconds is None else round(elapsed_seconds, 3),
@@ -143,7 +173,9 @@ def main() -> None:
     }
     write_state(path, payload)
 
-    explicit_time = TIME_EXPRESSION.search(prompt) is not None
+    explicit_time = bool(
+        TIME_EXPRESSION.search(prompt) or DIRECT_TIME_QUESTION.search(prompt)
+    )
     significant_transition = bool(crossed_local_date) or (
         elapsed_seconds is not None and elapsed_seconds >= LONG_GAP_SECONDS
     )

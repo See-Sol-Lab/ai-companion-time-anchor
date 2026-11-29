@@ -4,6 +4,7 @@ import argparse
 import json
 import os
 import re
+import runpy
 import shlex
 import subprocess
 import sys
@@ -42,7 +43,7 @@ def atomic_write(path: Path, data: bytes) -> None:
 def read_config() -> dict[str, object]:
     if not HOOKS_FILE.exists():
         return {"description": "User lifecycle hooks.", "hooks": {}}
-    value = json.loads(HOOKS_FILE.read_text(encoding="utf-8"))
+    value = json.loads(HOOKS_FILE.read_text(encoding="utf-8-sig"))
     if not isinstance(value, dict) or not isinstance(value.get("hooks"), dict):
         raise ValueError(f"Invalid Codex hooks file: {HOOKS_FILE}")
     return value
@@ -90,11 +91,34 @@ def write_config(config: dict[str, object]) -> None:
     atomic_write(HOOKS_FILE, encoded)
 
 
-def install() -> None:
+def set_timezone(name: str | None) -> None:
+    """Save the user's timezone choice, or ask the installing AI to get one."""
+    hook = runpy.run_path(str(SOURCE_SCRIPT))
+    config = hook["STATE_DIR"].parent / "config.json"
+    if name is not None:
+        try:
+            hook["parse_zone"](name)
+        except (KeyError, ValueError) as error:
+            raise SystemExit(
+                f"Unknown timezone {name!r}. Use local, an offset such as --timezone=-05:00, "
+                "or an IANA name such as America/New_York (on Windows: pip install tzdata)."
+            ) from error
+        atomic_write(config, (json.dumps({"timezone": name}) + "\n").encode("utf-8"))
+        print(f"Timezone: {name} ({config})")
+    elif not config.exists():
+        print(
+            "Timezone not chosen yet, using this computer's time. AI installer: ASK the user "
+            "which timezone they live by (proxies and habits make the system clock unreliable), "
+            "then rerun with --timezone=<their answer>."
+        )
+
+
+def install(timezone_name: str | None = None) -> None:
     if not SOURCE_SCRIPT.is_file():
         raise FileNotFoundError(f"Missing Time Anchor hook source: {SOURCE_SCRIPT}")
 
     config = read_config()
+    set_timezone(timezone_name)
     remove_time_anchor(config)
     atomic_write(RUNTIME_SCRIPT, SOURCE_SCRIPT.read_bytes())
     handler = {
@@ -126,8 +150,9 @@ def uninstall() -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Install the Time Anchor Codex user hook.")
     parser.add_argument("--uninstall", action="store_true")
+    parser.add_argument("--timezone", help="local, +08:00, or an IANA name; --timezone=-05:00 for negatives")
     args = parser.parse_args()
-    uninstall() if args.uninstall else install()
+    uninstall() if args.uninstall else install(args.timezone)
 
 
 if __name__ == "__main__":

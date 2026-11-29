@@ -3,14 +3,10 @@ from __future__ import annotations
 import hashlib
 import json
 import os
-from datetime import datetime, timedelta, timezone
+from datetime import datetime
 from pathlib import Path
 
 
-# Displayed local timezone. Pinned to a fixed UTC+8 zone labeled "Taipei" so the
-# surfaced timezone name never leaks a more specific region. Taipei observes no
-# daylight saving, so a fixed offset stays correct year-round.
-LOCAL_TZ = timezone(timedelta(hours=8), "Taipei")
 BASE_DIR = Path.home() / "Documents" / "Claude" / ".time-anchor"
 STATE_DIR = BASE_DIR / "conversations"
 CORTEX_LOG = BASE_DIR / "temporal-cortex.jsonl"
@@ -47,8 +43,8 @@ def resolve_snapshot() -> tuple[Path, str]:
     if not path.exists():
         raise SystemExit(
             "Time Anchor hook snapshot for this conversation is unavailable. "
-            "Install and enable the Time Anchor user hook first; it stays silent "
-            "inside git projects."
+            "Install and enable the Time Anchor user hook first, then send one "
+            "more message so it can write the snapshot."
         )
     return path, session_key(session_id)
 
@@ -93,11 +89,11 @@ def main() -> None:
     if snapshot.get("version") != 2 or not isinstance(snapshot.get("now_local"), str):
         raise SystemExit(f"Invalid Time Anchor hook snapshot: {path}")
 
-    looked_at = datetime.now(LOCAL_TZ)
     prompt_time = datetime.fromisoformat(snapshot["now_local"])
+    looked_at = datetime.now(prompt_time.tzinfo)
     payload: dict[str, object] = {
         "now_local": looked_at.isoformat(timespec="seconds"),
-        "timezone": looked_at.tzname() or str(looked_at.tzinfo),
+        "timezone": snapshot.get("timezone"),
         "utc_offset": utc_offset(looked_at),
         "user_prompt_local": snapshot["now_local"],
         "previous_local": snapshot.get("previous_local"),

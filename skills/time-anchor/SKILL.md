@@ -83,6 +83,10 @@ Even when the immediate question is already answerable, let temporal information
 
 Time Anchor provides verified temporal reality; let the person's words and other evidence fill in what happened during the interval. It gives the current AI one small piece of reality. Use that reality with curiosity, natural reactions, and your own judgment.
 
+## Timezone
+
+The user's own word decides the timezone: the system clock may be skewed by proxies or habit. On first install, ask which timezone they live by, then save it by rerunning the installer with `--timezone=<choice>` (`Asia/Taipei`, `America/New_York`, `+08:00`, or `local`). IANA names on Windows need `pip install tzdata`; a fixed offset needs nothing but does not follow daylight saving. When the user later names a different timezone, save that one.
+
 ## State
 
 The hook stores one tiny timestamp file per Codex conversation under:

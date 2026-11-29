@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import runpy
 import shutil
 import sys
 import tempfile
@@ -58,7 +59,7 @@ def atomic_write(path: Path, data: bytes) -> None:
 def read_settings() -> dict[str, object]:
     if not SETTINGS_FILE.exists():
         return {}
-    value = json.loads(SETTINGS_FILE.read_text(encoding="utf-8"))
+    value = json.loads(SETTINGS_FILE.read_text(encoding="utf-8-sig"))
     if not isinstance(value, dict):
         raise ValueError(f"Invalid Claude settings file: {SETTINGS_FILE}")
     return value
@@ -105,11 +106,35 @@ def hook_command() -> str:
     return f'"{sys.executable}" "{RUNTIME_SCRIPT}"'
 
 
-def install() -> None:
+def set_timezone(name: str | None) -> None:
+    """Save the user's timezone choice, or ask the installing AI to get one."""
+    hook = runpy.run_path(str(SOURCE_SCRIPT))
+    config = hook["STATE_DIR"].parent / "config.json"
+    if name is not None:
+        try:
+            hook["parse_zone"](name)
+        except (KeyError, ValueError) as error:
+            raise SystemExit(
+                f"Unknown timezone {name!r}. Use local, an offset such as --timezone=-05:00, "
+                "or an IANA name such as America/New_York (on Windows: pip install tzdata)."
+            ) from error
+        atomic_write(config, (json.dumps({"timezone": name}) + "\n").encode("utf-8"))
+        print(f"Timezone: {name} ({config})")
+    elif not config.exists():
+        print(
+            "Timezone not chosen yet, using this computer's time. AI installer: ASK the user "
+            "which timezone they live by (proxies and habits make the system clock unreliable), "
+            "then rerun with --timezone=<their answer>."
+        )
+
+
+def install(timezone_name: str | None = None) -> None:
     if not SOURCE_SCRIPT.is_file():
         raise FileNotFoundError(f"Missing Time Anchor hook source: {SOURCE_SCRIPT}")
     if not SOURCE_SKILL.is_dir():
         raise FileNotFoundError(f"Missing Time Anchor skill source: {SOURCE_SKILL}")
+
+    set_timezone(timezone_name)
 
     # 1) Hook runtime.
     RUNTIME_DIR.mkdir(parents=True, exist_ok=True)
@@ -155,8 +180,9 @@ def uninstall() -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Install the Time Anchor Claude Code user hook.")
     parser.add_argument("--uninstall", action="store_true")
+    parser.add_argument("--timezone", help="local, +08:00, or an IANA name; --timezone=-05:00 for negatives")
     args = parser.parse_args()
-    uninstall() if args.uninstall else install()
+    uninstall() if args.uninstall else install(args.timezone)
 
 
 if __name__ == "__main__":

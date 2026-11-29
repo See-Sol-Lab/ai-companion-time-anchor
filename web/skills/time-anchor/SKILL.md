@@ -25,7 +25,7 @@ Treat elapsed time as shared relational context rather than disposable metadata.
 
 There is no hook writing timestamps and no script to call. Temporal awareness runs on two paths that work together:
 
-1. **Active check.** When time may change the meaning of the moment, obtain the current time with whatever tool is available to you in this environment — for example, a web search for the current time, or any built-in clock or time tool. Read and express local time as **Taipei time (UTC+08:00)**.
+1. **Active check.** When time may change the meaning of the moment, obtain the current time with whatever tool is available to you in this environment — for example, a web search for the current time, or any built-in clock or time tool. Read and express local time in **the timezone the user names**. If they have not said, ask once which timezone they live by and keep to their answer; their word outranks any detected location.
 2. **Ambient time.** The user sometimes brings time into the conversation naturally — a clock time, a date, a duration, "我回来了", "继续昨天那个", "刚睡醒". Treat that as real temporal information too.
 
 Because nothing records timestamps for you, **you hold the interval inside the conversation itself.** Remember the time you last established in this conversation. When you learn the current time again, compute the elapsed interval yourself, and note whether the two moments fall on different local calendar dates. That self-held interval is this edition's substitute for the hook's snapshot.

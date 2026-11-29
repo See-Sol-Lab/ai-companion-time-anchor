@@ -115,6 +115,14 @@ python install_hook.py
 
 已有用户更新仓库后，也要在本目录重新运行安装器，才能替换已安装的 hook 和 skill 副本；只更新源文件不会自动升级运行时。升级时保留 `~/Documents/Claude/.time-anchor/`，原有时间记录会继续使用。
 
+**时区由用户说了算。** 第一次安装时，AI 应主动问用户以哪个时区为准（代理和个人习惯都会让系统时间不作数），再带上它安装：
+
+```bash
+python install_hook.py --timezone=Asia/Taipei
+```
+
+可填 `America/New_York` 这类名称（Windows 需先 `pip install tzdata`）、`+08:00` / `-05:00` 固定偏移（不随夏令时变）、或 `local`（用电脑时间，也是默认值）。改时区就带新值重跑一次。
+
 ## 验证
 
 在聊天（非 git 目录）里发一条带时间词的消息，例如：

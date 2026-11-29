@@ -75,11 +75,11 @@ def main() -> None:
     if snapshot.get("version") != 2 or not isinstance(snapshot.get("now_local"), str):
         raise SystemExit(f"Invalid Time Anchor hook snapshot: {path}")
 
-    looked_at = datetime.now().astimezone()
     prompt_time = datetime.fromisoformat(snapshot["now_local"])
+    looked_at = datetime.now(prompt_time.tzinfo)
     payload: dict[str, object] = {
         "now_local": looked_at.isoformat(timespec="seconds"),
-        "timezone": looked_at.tzname() or str(looked_at.tzinfo),
+        "timezone": snapshot.get("timezone"),
         "utc_offset": utc_offset(looked_at),
         "user_prompt_local": snapshot["now_local"],
         "previous_local": snapshot.get("previous_local"),
