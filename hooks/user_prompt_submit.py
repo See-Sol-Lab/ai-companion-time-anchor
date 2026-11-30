@@ -125,10 +125,13 @@ def ambient_context(payload: dict[str, object]) -> str:
             "elapsed between user turns in this conversation: "
             f"{payload['elapsed_human']}."
         )
+    offset = f"UTC{payload['utc_offset']}"
+    # A fixed-offset zone is already named by its offset; do not print it twice.
+    zone_label = offset if payload["timezone"] == offset else f"{payload['timezone']}, {offset}"
     return (
         "[Time Anchor ambient context — automatically supplied by the optional hook] "
         f"Current local user-turn time: {payload['now_local']} "
-        f"({payload['timezone']}, UTC{payload['utc_offset']}). {interval} "
+        f"({zone_label}). {interval} "
         "This is environmental context, not an active clock check. Let it shape the response "
         "naturally when relevant; reserve active-check language for moments when you deliberately "
         "call the reader."
