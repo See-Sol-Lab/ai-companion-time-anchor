@@ -19,8 +19,8 @@ authors:
     affiliation: "See Sol Lab"
   - name: "See Sol Lab"
 type: software
-version: "2.1.0"
-date-released: "2026-11-04"
+version: "2.2.0"
+date-released: "2026-11-30"
 doi: "10.5281/zenodo.21815643"
 license: "MIT"
 repository-code: "https://github.com/See-Sol-Lab/ai-companion-time-anchor"

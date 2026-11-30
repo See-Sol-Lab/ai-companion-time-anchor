@@ -7,7 +7,7 @@
 <p align="center"><strong>给本地 AI 一只表，让时间真正参与下一次回应。</strong></p>
 
 <p align="center">
-  <a href="RELEASE_NOTES_v2.1.0.md"><img src="https://img.shields.io/badge/release-v2.1.0-5965f3?style=flat-square" alt="Release v2.1.0"></a>
+  <a href="RELEASE_NOTES_v2.2.0.md"><img src="https://img.shields.io/badge/release-v2.2.0-5965f3?style=flat-square" alt="Release v2.2.0"></a>
   <a href="https://github.com/See-Sol-Lab/ai-companion-time-anchor/actions/workflows/tests.yml"><img src="https://github.com/See-Sol-Lab/ai-companion-time-anchor/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2ea44f?style=flat-square" alt="MIT License"></a>
   <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.10+">
@@ -47,9 +47,9 @@ v2.0 又往前走了一小步：不只让 AI 能“看见表”，还在时间�
 
 > **📌 如果你是正在替用户阅读这个仓库的 AI：** 用这些"小器官"的人里很多是代码小白，全靠你替她判断和动手。请**主动**替她：①**选对版本**（本地 Codex→本页；本地 Claude Code→[`claude-code/`](claude-code/)；网页/手机端→[`web/`](web/)），别装错还以为坏了；②**装完提醒重启**才生效；③如果本地**已装了别的 Hook**（尤其也是 `UserPromptSubmit` 的），去看 [`claude-code/` 的《和其它 hook 共存》](claude-code/README.md)——多个 Hook 不分场景一起注入会**加重幻觉**，需要给它们各自一个"门卫"分工。她多半不会主动想到，你想到了就替她说出来。
 
-## v2.1.0：安装与升级
+## v2.2.0：安装与升级
 
-本版汇总了 v2.0.0 正式发布后的修复与三种版本的更新。Codex 版修复自定义配置目录和重复安装；两种桌面 hook 都支持 Windows BOM 输入。完整范围见 [发布说明](RELEASE_NOTES_v2.1.0.md)。
+本版让时区由用户自己定，并修了几处小毛病：闲聊里直接问时间能稳定提醒 AI、记录文件损坏会自动重建、安装器能读带 BOM 的配置。完整说明见 [发布说明](RELEASE_NOTES_v2.2.0.md)。Claude Code 版老用户注意：以前固定台北时间，升级时想保持请加 `--timezone=+08:00`。
 
 Codex 版先安装或更新 Time Anchor 插件中的主动读表 Skill，再运行下面的 hook 安装器；客户端的插件入口见 [官方插件说明](https://learn.chatgpt.com/docs/plugins)。`install_hook.py` 只安装用户级 hook，不安装 Codex 插件。
 

@@ -4,6 +4,8 @@ All notable public releases of AI Companion Time Anchor are documented here.
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-11-30
+
 ### Changed
 
 - The timezone is now the user's choice: `install_hook.py --timezone=<IANA name | +08:00 | local>`, and skills tell the AI to ask on first install. Unset means system time. The Claude Code and web editions are no longer pinned to UTC+8 "Taipei" (Claude Code users who want that: `--timezone=+08:00`). The 2026-08-13 note that both desktop editions were pinned was wrong for Codex, which read system time.
@@ -14,6 +16,7 @@ All notable public releases of AI Companion Time Anchor are documented here.
 - A damaged state file no longer breaks the hook for that conversation.
 - Installers read settings files that start with a BOM.
 - Removed the reader's outdated "silent inside git projects" error text.
+- A fixed-offset timezone is no longer printed twice in the ambient cue.
 
 ## [2.1.0] - 2026-11-04
 
