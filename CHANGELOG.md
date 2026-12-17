@@ -4,6 +4,16 @@ All notable public releases of AI Companion Time Anchor are documented here.
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-12-18
+
+### Added
+
+- **Gemini / Google Antigravity native plugin edition** (`gemini/`): brings Time Anchor to Google Antigravity (desktop / IDE / CLI) as a self-contained native plugin installed under `~/.gemini/config/plugins/time-anchor/` (visible and toggleable in the Antigravity Plugins UI, without touching `config.json`).
+  - `PreInvocation` hook (`gemini/plugin/hooks/pre_invocation.py`) gated on `invocationNum == 0` so each user turn is recorded and evaluated once, emitting strict protojson `injectSteps` output, preserving coding-project quiet mode across `workspacePaths` and `cwd`, and honoring user-chosen timezones (`~/Documents/Antigravity/.time-anchor/config.json`).
+  - Per-conversation snapshots stored inside `<artifactDirectoryPath>/scratch/.time-anchor/snapshot.json` so the active clock reader (`gemini/plugin/skills/time-anchor/scripts/time_anchor.py`) runs silently inside Antigravity's standard terminal sandbox with zero permission prompts, resolving the current conversation via `ANTIGRAVITY_CONVERSATION_ID` and `ANTIGRAVITY_APP_DATA_DIR`.
+  - One-command installer (`gemini/install_hook.py`) supporting `--timezone`, `--uninstall`, `ANTIGRAVITY_CONFIG_DIR`, concrete `sys.executable` pinning (avoiding the Windows Store `WindowsApps\python.exe` stub), and live in-place atomic file sync so upgrades succeed even while Antigravity is running.
+  - Regression test suite (`tests/test_gemini.py`) wired into GitHub Actions CI for Linux and Windows.
+
 ## [2.2.0] - 2026-11-30
 
 ### Changed
