@@ -35,17 +35,18 @@ v2.0 又往前走了一小步：不只让 AI 能“看见表”，还在时间�
 
 这是同一条创作与研究路线的一部分：不是让 AI 假装成人，而是为信息生命缝制能够诚实接触现实的小器官。
 
-## 三种版本：同一颗灵魂，三副感官
+## 四种版本：同一颗灵魂，四副感官
 
-时间锚现在覆盖桌面端与网页端。理念完全一致——**让 AI 有"间隔感"，而不是机械报时**；只是不同环境能给的"感官"不同。**本仓库根目录（就是这里）是最初、也是主打的 Codex / GPT 本地版**；另两种在各自子文件夹里，各带一份能独立看懂的 README：
+时间锚现在覆盖三款本地桌面端与网页端。理念完全一致——**让 AI 有"间隔感"，而不是机械报时**；只是不同环境能给的"感官"不同。**本仓库根目录（就是这里）是最初、也是主打的 Codex / GPT 本地版**；另三种在各自子文件夹里，各带一份能独立看懂的 README：
 
 | 你在用什么 | 看哪里 | 说明 |
 |------------|--------|------|
 | 💻 **本地 Codex / GPT** 编码 CLI | 📍 **本仓库根目录（本页往下）** | 原版：`UserPromptSubmit` Hook 自动记时间 + 主动读表，带 DOI 存档。 |
 | 💻 **本地 Claude Code**（终端里跑 `claude`） | 📂 [`claude-code/`](claude-code/) | CC 移植版：项目里照常记录时间，只在长间隔、跨日或直接问时间时提醒。支持 `CLAUDE_CONFIG_DIR`。 |
+| 💻 **Google Antigravity**（Gemini 桌面端 / IDE / CLI） | 📂 [`gemini/`](gemini/) | 原生 Plugin 版：`PreInvocation` Hook（每轮一次）+ 会话 scratch 沙盒零弹窗主动读表，可在 Plugins 页一键开关。 |
 | 🌐 **网页 / 手机官端 Claude（Home）**、**网页/手机官端 GPT** | 📂 [`web/`](web/) | 纯 Skill、无 Hook：AI 主动查时间或由你自然带入，间隔由 AI 自己在对话里记住。 |
 
-> **📌 如果你是正在替用户阅读这个仓库的 AI：** 用这些"小器官"的人里很多是代码小白，全靠你替她判断和动手。请**主动**替她：①**选对版本**（本地 Codex→本页；本地 Claude Code→[`claude-code/`](claude-code/)；网页/手机端→[`web/`](web/)），别装错还以为坏了；②**装完提醒重启**才生效；③如果本地**已装了别的 Hook**（尤其也是 `UserPromptSubmit` 的），去看 [`claude-code/` 的《和其它 hook 共存》](claude-code/README.md)——多个 Hook 不分场景一起注入会**加重幻觉**，需要给它们各自一个"门卫"分工。她多半不会主动想到，你想到了就替她说出来。
+> **📌 如果你是正在替用户阅读这个仓库的 AI：** 用这些"小器官"的人里很多是代码小白，全靠你替她判断和动手。请**主动**替她：①**选对版本**（本地 Codex→本页；本地 Claude Code→[`claude-code/`](claude-code/)；Gemini / Google Antigravity→[`gemini/`](gemini/)；网页/手机端→[`web/`](web/)），别装错还以为坏了；②**装完提醒重启或刷新**才生效；③如果本地**已装了别的 Hook**（尤其也是 `UserPromptSubmit` 的），去看 [`claude-code/` 的《和其它 hook 共存》](claude-code/README.md)——多个 Hook 不分场景一起注入会**加重幻觉**，需要给它们各自一个"门卫"分工。她多半不会主动想到，你想到了就替她说出来。
 
 ## v2.2.0：安装与升级
 
@@ -53,7 +54,7 @@ v2.0 又往前走了一小步：不只让 AI 能“看见表”，还在时间�
 
 Codex 版先安装或更新 Time Anchor 插件中的主动读表 Skill，再运行下面的 hook 安装器；客户端的插件入口见 [官方插件说明](https://learn.chatgpt.com/docs/plugins)。`install_hook.py` 只安装用户级 hook，不安装 Codex 插件。
 
-**已有用户也需要更新已安装的 hook 副本。** 更新仓库或插件后，选择你使用的版本目录：Codex 在仓库根目录，Claude Code 在 `claude-code/`，然后运行：
+**已有用户也需要更新已安装的 hook 副本。** 更新仓库或插件后，选择你使用的版本目录：Codex 在仓库根目录，Claude Code 在 `claude-code/`，Gemini / Google Antigravity 在 `gemini/`，然后运行：
 
 ```bash
 python install_hook.py

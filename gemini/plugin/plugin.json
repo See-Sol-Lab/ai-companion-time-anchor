@@ -1,0 +1,18 @@
+{
+  "name": "time-anchor",
+  "displayName": "Time Anchor",
+  "description": "Give your local Antigravity AI companion a clock: records per-conversation user-turn timestamps via a PreInvocation hook, surfaces ambient time and long gaps, and provides an active clock reader with Temporal Cortex.",
+  "version": "2.3.0",
+  "logo": "assets/logo.svg",
+  "author": {
+    "name": "See-Sol-Lab",
+    "url": "https://github.com/See-Sol-Lab"
+  },
+  "homepage": "https://github.com/See-Sol-Lab/ai-companion-time-anchor",
+  "repository": "https://github.com/See-Sol-Lab/ai-companion-time-anchor",
+  "suggestedPrompts": [
+    "用 time-anchor 主动看一眼表，告诉我现在几点、距离上一条消息过了多久",
+    "Check Time Anchor and tell me the current local time and elapsed interval",
+    "检查我的 Time Anchor 时区和状态文件是否正常工作"
+  ]
+}

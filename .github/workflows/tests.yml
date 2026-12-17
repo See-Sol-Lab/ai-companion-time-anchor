@@ -33,3 +33,6 @@ jobs:
 
       - name: Run Codex installer regression tests
         run: python tests/test_codex_installer.py
+
+      - name: Run Gemini / Antigravity plugin and hook regression tests
+        run: python tests/test_gemini.py
